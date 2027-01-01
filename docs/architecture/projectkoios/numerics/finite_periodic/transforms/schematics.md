@@ -10,7 +10,8 @@ flowchart LR
     F --> C[Centered integer inventory]
     C --> O[Apply exact origin phase]
     O --> R[Complete transform result]
-    R --> P[Parseval analyzer]
+    D --> P[Parseval analyzer]
+    R --> P
     R --> H[Twisted cyclic Hermiticity analyzer]
     R --> Q[Select ordered modes in consumer]
     Q --> E[Bounded selected-mode evaluator]
@@ -35,6 +36,9 @@ flowchart TD
 ```
 
 ## Class relationships
+
+The four actions with `result()` require keyword-only constructor arguments. The
+arbitrary-coordinate evaluator still accepts its definition in `evaluate(definition)`.
 
 ```mermaid
 classDiagram
@@ -65,7 +69,8 @@ classDiagram
         +str backend_version
     }
     class NumpyCenteredUniformMeshMatrixFourierTransformer {
-        +transform(definition) Result
+        +__init__(definition)
+        +result() Result
     }
     class NumpyFiniteFourierMatrixEvaluationDefinition {
         +NumpyFiniteFourierMatrixSeries series
@@ -82,19 +87,25 @@ classDiagram
         +int maximum_working_elements
     }
     class NumpyTensorProductFourierMatrixSeriesEvaluator {
-        +evaluate(definition) EvaluationResult
+        +__init__(definition)
+        +result() EvaluationResult
     }
     class NumpyFinitePeriodicParsevalAnalyzer {
-        +analyze(definition, result) ParsevalDiagnostics
+        +__init__(definition, transform_result)
+        +result() ParsevalDiagnostics
     }
     class NumpyCenteredUniformMeshHermiticityAnalyzer {
-        +analyze(result) HermiticityDiagnostics
+        +__init__(transform_result)
+        +result() HermiticityDiagnostics
     }
 
     NumpyCenteredUniformMeshMatrixFourierTransformDefinition --> CenteredUniformMesh
     NumpyCenteredUniformMeshMatrixFourierTransformer --> NumpyCenteredUniformMeshMatrixFourierTransformDefinition
     NumpyCenteredUniformMeshMatrixFourierTransformer --> NumpyCenteredUniformMeshMatrixFourierTransformResult
     NumpyCenteredUniformMeshMatrixFourierTransformResult --> NumpyFiniteFourierMatrixSeries
+    NumpyFinitePeriodicParsevalAnalyzer --> NumpyCenteredUniformMeshMatrixFourierTransformDefinition
+    NumpyFinitePeriodicParsevalAnalyzer --> NumpyCenteredUniformMeshMatrixFourierTransformResult
+    NumpyCenteredUniformMeshHermiticityAnalyzer --> NumpyCenteredUniformMeshMatrixFourierTransformResult
     NumpyFiniteFourierMatrixEvaluationDefinition --> NumpyFiniteFourierMatrixSeries
     NumpyFiniteFourierMatrixSeriesEvaluator --> NumpyFiniteFourierMatrixEvaluationDefinition
     NumpyTensorProductFourierMatrixEvaluationDefinition --> CenteredUniformMesh

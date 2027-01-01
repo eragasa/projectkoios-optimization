@@ -42,15 +42,15 @@ or replace frozen fields after construction.
 
 ## Forward transform
 
-`NumpyCenteredUniformMeshMatrixFourierTransformer.transform(...)`:
+`NumpyCenteredUniformMeshMatrixFourierTransformer(definition=...)` checks the exact
+nominal type of the definition at construction. Its zero-argument `result()` method:
 
-1. validates the exact nominal definition;
-2. calls `numpy.fft.fftn(..., norm="forward")` on the first `d` tensor axes;
-3. centers each transformed axis with `numpy.fft.fftshift`;
-4. enumerates integer modes lexicographically over
+1. calls `numpy.fft.fftn(..., norm="forward")` on the first `d` tensor axes;
+2. centers each transformed axis with `numpy.fft.fftshift`;
+3. enumerates integer modes lexicographically over
    `[-floor(N/2), ..., floor((N - 1)/2)]^d`;
-5. applies the negative-exponent phase for the exact first mesh coordinate; and
-6. returns immutable flattened `M × n × n` coefficients with backend evidence.
+4. applies the negative-exponent phase for the exact first mesh coordinate; and
+5. returns immutable flattened `M × n × n` coefficients with backend evidence.
 
 The transform supports `d = 1, 2, 3`, one common positive even or odd `N`, arbitrary
 finite per-axis offsets, and any positive square matrix size.
@@ -76,8 +76,10 @@ and one dense reduction.
 
 ## Separable tensor-grid evaluation
 
-`NumpyTensorProductFourierMatrixSeriesEvaluator` embeds the declared selected inventory
-into the centered construction grid. Duplicate modes are accumulated in declared order.
+`NumpyTensorProductFourierMatrixSeriesEvaluator(definition=...)` checks the exact
+nominal type of the tensor-product evaluation definition at construction. Its
+zero-argument `result()` method embeds the declared selected inventory into the
+centered construction grid. Duplicate modes are accumulated in declared order.
 It then contracts one coordinate axis at a time with `numpy.einsum`, batching the first
 evaluation axis. The definition exposes the coefficient-grid, nonleading-phase,
 per-leading-point, batch-size, and maximum-temporary element counts. Every retained
@@ -103,12 +105,16 @@ separate demonstrated contracts and dependency review.
 
 ## Diagnostics
 
-`NumpyFinitePeriodicParsevalAnalyzer` accepts a complete definition/result pair and
-reports the sample-mean and coefficient-sum squared Frobenius energies.
+`NumpyFinitePeriodicParsevalAnalyzer(definition=..., transform_result=...)` checks
+both nominal types at construction and rejects mismatched meshes or matrix sizes
+before computing either energy. Its zero-argument `result()` reports the sample-mean
+and coefficient-sum squared Frobenius energies.
 
-`NumpyCenteredUniformMeshHermiticityAnalyzer` reshapes a complete result to its tensor
-inventory. It pairs every mode with its centered cyclic negative, derives signed wrap
-counts per axis, and applies the exact phase implied by the retained coordinate origin.
+`NumpyCenteredUniformMeshHermiticityAnalyzer(transform_result=...)` checks the exact
+nominal type of the complete transform result at construction. Its zero-argument
+`result()` reshapes that result to its tensor inventory,
+pairs every mode with its centered cyclic negative, derives signed wrap counts per axis,
+and applies the exact phase implied by the retained coordinate origin.
 For even sizes, the ordinary diagnostic excludes every lower Nyquist boundary
 hyperplane. Odd sizes have no Nyquist mode, so ordinary inversion covers the complete
 inventory and no mode is excluded.
